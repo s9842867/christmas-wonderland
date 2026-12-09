@@ -133,6 +133,99 @@ input[type=file]{display:none}.small{font-size:10px!important;color:#92a7c5!impo
 @media(max-width:700px){#christmasCountdown{top:100px;right:8px;width:205px;padding:4px 3px}#countdownParticles{height:43px}.countdown-caption{font-size:8px;letter-spacing:.16em}.countdown-labels{font-size:7px;letter-spacing:.09em}#countdownGreeting{font-size:7px}}
 #clearPersonalDataBtn{margin-top:10px;border-color:rgba(226,166,145,.38);color:#e8c7bd}
 #clearPersonalDataBtn:hover{background:rgba(130,55,55,.18)}
+
+/* V31 responsive layout: independently arrange controls for phones and tablets. */
+@media (max-width: 600px) {
+  header { top: 13px; padding: 0 8px; }
+  header h1 {
+    font-size: clamp(23px, 7.1vw, 32px);
+    letter-spacing: .105em;
+    line-height: 1.12;
+  }
+
+  /* Two compact, non-overlapping panels below the title. */
+  #left.collapsible {
+    left: 9px; right: auto; top: 67px;
+    width: calc(50vw - 14px);
+    max-width: 190px;
+  }
+  #right.collapsible {
+    right: 9px; left: auto; top: 67px;
+    width: calc(50vw - 14px);
+    max-width: 190px;
+  }
+  .panel.collapsible { border-radius: 13px; }
+  .panel.collapsible > summary {
+    min-height: 42px;
+    padding: 10px 9px;
+    font-size: 8px;
+    letter-spacing: .045em;
+    gap: 4px;
+    line-height: 1.25;
+  }
+  .panel.collapsible > summary:after {
+    flex-basis: 9px; width: 9px; height: 9px; font-size: 8px;
+  }
+  .panel-body { padding: 0 10px 12px; }
+  .panel-body p { font-size: 10px; }
+  #blessing { font-size: 19px; }
+  #blessingText { font-size: 11px; min-height: 66px; }
+  .btn { font-size: 10px; padding: 9px 7px; letter-spacing: .035em; }
+
+  /* Put the countdown in its own centered row below both panels. */
+  #christmasCountdown {
+    top: 119px; left: 50%; right: auto;
+    transform: translateX(-50%);
+    width: min(224px, 61vw);
+    padding: 5px 7px 4px;
+    border: 1px solid rgba(215,189,121,.22);
+    border-radius: 14px;
+    background: rgba(6,17,38,.68);
+    backdrop-filter: blur(7px);
+  }
+  .countdown-caption { font-size: 8px; letter-spacing: .13em; }
+  #countdownParticles { height: 34px; }
+  .countdown-labels { margin-top: -1px; font-size: 7px; }
+  #countdownGreeting { font-size: 6px; letter-spacing: .12em; min-height: 8px; }
+
+  /* Wrap controls into a centered, safe-area-aware dock. */
+  #toolbar {
+    left: 50%; right: auto; transform: translateX(-50%);
+    bottom: max(8px, env(safe-area-inset-bottom));
+    width: calc(100vw - 18px);
+    max-width: 440px;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 2px 4px;
+    padding: 6px 7px;
+    border-radius: 17px;
+  }
+  .tool { font-size: 9px; padding: 6px 5px; }
+  #toolbar .music-volume-label { font-size: 9px; gap: 3px; }
+  #musicVolume { width: 43px; }
+  #toast { top: 165px; max-width: calc(100vw - 30px); text-align: center; }
+  .easter-elf { left: calc(50% - 135px); bottom: 19%; }
+  .easter-sleigh { top: 17%; width: min(230px, 58vw); }
+}
+
+@media (min-width: 601px) and (max-width: 900px) {
+  header { top: 14px; }
+  header h1 { font-size: clamp(32px, 5vw, 44px); }
+  #left.collapsible { left: 14px; right: auto; top: 112px; width: 205px; }
+  #right.collapsible { right: 14px; left: auto; top: 112px; width: 205px; }
+  #christmasCountdown {
+    top: 22px; left: 50%; right: auto; transform: translateX(-50%);
+    width: 230px;
+  }
+  #toolbar { left: 50%; transform: translateX(-50%); }
+}
+
+@media (max-width: 600px) and (max-height: 620px) {
+  #christmasCountdown { top: 112px; width: min(195px, 55vw); }
+  #countdownParticles { height: 27px; }
+  #toolbar { bottom: max(5px, env(safe-area-inset-bottom)); }
+}
+
 </style>
 </head>
 <body>
