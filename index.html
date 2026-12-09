@@ -226,6 +226,126 @@ input[type=file]{display:none}.small{font-size:10px!important;color:#92a7c5!impo
   #toolbar { bottom: max(5px, env(safe-area-inset-bottom)); }
 }
 
+
+/* V32: reserve a clear visual area for the Christmas tree on phones. */
+@media (max-width: 600px) {
+  header { top: 10px !important; padding: 0 8px !important; }
+  header h1 {
+    font-size: clamp(22px, 6.5vw, 29px) !important;
+    letter-spacing: .10em !important;
+    line-height: 1.05 !important;
+  }
+
+  /* Compact control tabs: no large empty panel cards over the tree. */
+  #left.collapsible, #right.collapsible {
+    top: 52px !important;
+    width: calc(50vw - 18px) !important;
+    max-width: 172px !important;
+    min-height: 0 !important;
+    height: auto !important;
+    padding: 0 !important;
+    border-radius: 11px !important;
+    background: rgba(5, 17, 38, .82) !important;
+    box-shadow: 0 5px 18px rgba(0,0,0,.22) !important;
+  }
+  #left.collapsible { left: 8px !important; right: auto !important; }
+  #right.collapsible { right: 8px !important; left: auto !important; }
+  #left.collapsible > summary, #right.collapsible > summary {
+    min-height: 34px !important;
+    height: 34px !important;
+    box-sizing: border-box !important;
+    padding: 5px 7px !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    font-size: 7px !important;
+    letter-spacing: .025em !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+  }
+  #left.collapsible > summary:after, #right.collapsible > summary:after {
+    flex: 0 0 8px !important;
+    width: 8px !important;
+    height: 8px !important;
+    font-size: 8px !important;
+  }
+  #left.collapsible[open], #right.collapsible[open] {
+    z-index: 12 !important;
+    max-height: min(58dvh, 430px) !important;
+    overflow: hidden !important;
+  }
+  #left.collapsible[open] > .panel-body,
+  #right.collapsible[open] > .panel-body {
+    max-height: calc(min(58dvh, 430px) - 34px) !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  /* A short countdown strip below the two control tabs. */
+  #christmasCountdown {
+    top: 94px !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    width: min(210px, 58vw) !important;
+    box-sizing: border-box !important;
+    padding: 3px 6px 3px !important;
+    border: 1px solid rgba(215,189,121,.20) !important;
+    border-radius: 11px !important;
+    background: rgba(5,17,38,.62) !important;
+    backdrop-filter: blur(5px) !important;
+  }
+  .countdown-caption {
+    font-size: 7px !important;
+    letter-spacing: .12em !important;
+    line-height: 1.1 !important;
+  }
+  #countdownParticles {
+    height: 27px !important;
+    max-height: 27px !important;
+  }
+  .countdown-labels {
+    margin-top: -2px !important;
+    font-size: 6px !important;
+    letter-spacing: .07em !important;
+    line-height: 1 !important;
+  }
+  #countdownGreeting {
+    min-height: 7px !important;
+    font-size: 6px !important;
+    letter-spacing: .10em !important;
+    line-height: 1 !important;
+  }
+
+  /* Keep the tree controls compact at the bottom edge. */
+  #toolbar {
+    bottom: max(7px, env(safe-area-inset-bottom)) !important;
+    width: calc(100vw - 20px) !important;
+    max-width: 430px !important;
+    padding: 5px 6px !important;
+    gap: 1px 3px !important;
+    border-radius: 15px !important;
+  }
+  #toolbar .tool {
+    padding: 5px 4px !important;
+    font-size: 8px !important;
+    line-height: 1.15 !important;
+  }
+  #musicVolume { width: 38px !important; }
+  #hint { display: none !important; }
+}
+
+@media (min-width: 601px) and (max-width: 900px) {
+  /* Preserve the tablet layout while reducing unnecessary panel height. */
+  #left.collapsible, #right.collapsible {
+    top: 104px !important;
+    width: 190px !important;
+  }
+  #christmasCountdown {
+    top: 18px !important;
+    width: 210px !important;
+  }
+}
+
 </style>
 </head>
 <body>
