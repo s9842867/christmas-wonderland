@@ -519,7 +519,7 @@ function processHandLandmarks(landmarks,now){
  const wrist=landmarks[0],indexMcp=landmarks[5],middleMcp=landmarks[9],ringMcp=landmarks[13],pinkyMcp=landmarks[17];
  const rawCenter={x:(wrist.x+indexMcp.x+middleMcp.x+ringMcp.x+pinkyMcp.x)/5,y:(wrist.y+indexMcp.y+middleMcp.y+ringMcp.y+pinkyMcp.y)/5};
  // EMA filtering reduces small landmark jumps without making the hand feel sluggish.
- const center=smoothedHandCenter?{x:smoothedHandCenter.x+(rawCenter.x-smoothedHandCenter.x)*.52,y:smoothedHandCenter.y+(rawCenter.y-smoothedHandCenter.y)*.52}:rawCenter;
+ const center=smoothedHandCenter?{x:smoothedHandCenter.x+(rawCenter.x-smoothedHandCenter.x)*.72,y:smoothedHandCenter.y+(rawCenter.y-smoothedHandCenter.y)*.72}:rawCenter;
  smoothedHandCenter=center;
  const pinch=handDistance(landmarks[4],landmarks[8]);
  const fingers=[8,12,16,20].filter((tip,i)=>landmarks[tip].y<landmarks[[6,10,14,18][i]].y).length;
@@ -528,7 +528,7 @@ function processHandLandmarks(landmarks,now){
  const isPeaceSign=extended[0]&&extended[1]&&!extended[2]&&!extended[3]&&handDistance(landmarks[8],landmarks[12])>handDistance(landmarks[5],landmarks[9])*.45;
  if(isPeaceSign){
    peaceFrames++;
-   if(peaceFrames>=9&&!peaceLatched&&now-lastPeaceToggleAt>1100){
+   if(peaceFrames>=5&&!peaceLatched&&now-lastPeaceToggleAt>1100){
      peaceLatched=true;lastPeaceToggleAt=now;setGestureMode(!gestureModeEnabled);
    }
  }else{peaceFrames=0;peaceLatched=false}
@@ -550,18 +550,18 @@ function processHandLandmarks(landmarks,now){
  else gestureSetStatus('移動手掌旋轉視角；捏合控制遠近；比耶切換待命');
  if(lastHandCenter&&now-lastGestureAt>20){
    const dx=center.x-lastHandCenter.x,dy=center.y-lastHandCenter.y;
-   if(Math.abs(dx)>.0016||Math.abs(dy)>.0016){
+   if(Math.abs(dx)>.0012||Math.abs(dy)>.0012){
      const offset=camera.position.clone().sub(controls.target);
      const spherical=new THREE.Spherical().setFromVector3(offset);
      // Roughly 1.6x faster than V42; smoothed landmarks and deadzone improve precision.
-     const moveX=Math.abs(dx)>.0016?dx:0,moveY=Math.abs(dy)>.0016?dy:0;
+     const moveX=Math.abs(dx)>.0012?dx:0,moveY=Math.abs(dy)>.0012?dy:0;
      spherical.theta+=moveX*4.5;spherical.phi=THREE.MathUtils.clamp(spherical.phi-moveY*3.5,.12,Math.PI*.82);
      camera.position.setFromSpherical(spherical).add(controls.target);camera.lookAt(controls.target);
    }
  }
  if(lastPinchDistance!==null){
    const change=pinch-lastPinchDistance;
-   if(Math.abs(change)>.009){
+   if(Math.abs(change)>.007){
      const offset=camera.position.clone().sub(controls.target);const spherical=new THREE.Spherical().setFromVector3(offset);
      spherical.radius=THREE.MathUtils.clamp(spherical.radius*(change>0?1.022:.978),8,24);
      camera.position.setFromSpherical(spherical).add(controls.target);camera.lookAt(controls.target);
@@ -586,11 +586,11 @@ async function startGestureCamera(){
  if(!navigator.mediaDevices?.getUserMedia){gestureSetStatus('此瀏覽器不支援攝影機，請使用 HTTPS 網址');gesturePanel.classList.add('active');return}
  gestureBtn.disabled=true;gestureSetStatus('正在啟動攝影機與手部辨識…');gesturePanel.classList.add('active');
  try{
-   gestureStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:640},height:{ideal:480},frameRate:{ideal:24,max:30}}});
+   gestureStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:480},height:{ideal:360},frameRate:{ideal:18,max:20}}});
    gestureVideo.srcObject=gestureStream;await gestureVideo.play();
    if(!handLandmarker){gestureSetStatus('首次載入手部辨識模型…');const vision=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm');
      const fileset=await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
-     handLandmarker=await vision.HandLandmarker.createFromOptions(fileset,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:'GPU'},runningMode:'VIDEO',numHands:1});}
+     handLandmarker=await vision.HandLandmarker.createFromOptions(fileset,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:'GPU'},runningMode:'VIDEO',numHands:1,minHandDetectionConfidence:.7,minHandPresenceConfidence:.7,minTrackingConfidence:.65});}
    gestureRunning=true;peaceFrames=0;peaceLatched=false;setGestureMode(true);gestureSetStatus('手勢控制已開啟：比耶可切換待命；張掌散開、握拳聚集');requestAnimationFrame(runGestureDetection);
  }catch(error){console.error('Gesture control could not start',error);await releaseGestureCamera();gesturePanel.classList.add('active');gestureSetStatus(error?.name==='NotAllowedError'?'請允許瀏覽器使用攝影機後再試一次':'攝影機或手部模型啟動失敗，請確認網路與瀏覽器權限');}
  finally{gestureBtn.disabled=false}
