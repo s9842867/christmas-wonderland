@@ -494,14 +494,18 @@ const gestureRulesModal=document.querySelector('#gestureRulesModal');
 const gestureRulesStart=document.querySelector('#gestureRulesStart');
 const gestureRulesX=document.querySelector('#gestureRulesX');
 let handLandmarker=null,gestureStream=null,gestureRunning=false,gestureModeEnabled=false,gestureFrameBusy=false;
-let lastGestureVideoTime=-1,lastHandCenter=null,smoothedHandCenter=null,lastPinchDistance=null,lastGestureAt=0;
+let lastGestureVideoTime=-1,lastGestureDetectionAt=0,lastHandCenter=null,smoothedHandCenter=null,lastPinchDistance=null,lastGestureAt=0;
 let gestureLastSeen=0,gesturePoseCandidate='',gesturePoseFrames=0,gestureParticleMode='tree';
 let peaceFrames=0,peaceLatched=false,lastPeaceToggleAt=0;
 const gestureSetStatus=(message)=>{gestureStatus.textContent=message};
 function setGestureMode(enabled){
  gestureModeEnabled=enabled;lastHandCenter=null;smoothedHandCenter=null;lastPinchDistance=null;gesturePoseCandidate='';gesturePoseFrames=0;
  controls.enabled=true;controls.autoRotate=true;controls.enableRotate=!enabled;controls.enableZoom=!enabled;controls.enablePan=!enabled;
- if(!enabled){applyResponsiveCamera();controls.update();}
+ if(!enabled){
+   // V48: standby always gathers the tree and restores the responsive home camera.
+   setGestureParticleMode('tree');
+   applyResponsiveCamera();controls.autoRotate=true;controls.update();
+ }
  gestureBtn.setAttribute('aria-pressed',String(enabled));gestureBtn.textContent=enabled?'✋ 手勢操控：開':'✋ 手勢操控：待命';
  gesturePanel.classList.add('active');
  gestureSetStatus(enabled?'手勢控制已開啟：比耶可切換待命；張掌散開、握拳聚集':'手勢控制待命中：比耶即可重新開啟');
@@ -519,7 +523,7 @@ function processHandLandmarks(landmarks,now){
  const wrist=landmarks[0],indexMcp=landmarks[5],middleMcp=landmarks[9],ringMcp=landmarks[13],pinkyMcp=landmarks[17];
  const rawCenter={x:(wrist.x+indexMcp.x+middleMcp.x+ringMcp.x+pinkyMcp.x)/5,y:(wrist.y+indexMcp.y+middleMcp.y+ringMcp.y+pinkyMcp.y)/5};
  // EMA filtering reduces small landmark jumps without making the hand feel sluggish.
- const center=smoothedHandCenter?{x:smoothedHandCenter.x+(rawCenter.x-smoothedHandCenter.x)*.72,y:smoothedHandCenter.y+(rawCenter.y-smoothedHandCenter.y)*.72}:rawCenter;
+ const center=smoothedHandCenter?{x:smoothedHandCenter.x+(rawCenter.x-smoothedHandCenter.x)*.42,y:smoothedHandCenter.y+(rawCenter.y-smoothedHandCenter.y)*.42}:rawCenter;
  smoothedHandCenter=center;
  const pinch=handDistance(landmarks[4],landmarks[8]);
  const fingers=[8,12,16,20].filter((tip,i)=>landmarks[tip].y<landmarks[[6,10,14,18][i]].y).length;
@@ -550,11 +554,11 @@ function processHandLandmarks(landmarks,now){
  else gestureSetStatus('移動手掌旋轉視角；捏合控制遠近；比耶切換待命');
  if(lastHandCenter&&now-lastGestureAt>20){
    const dx=center.x-lastHandCenter.x,dy=center.y-lastHandCenter.y;
-   if(Math.abs(dx)>.0012||Math.abs(dy)>.0012){
+   if(Math.abs(dx)>.0022||Math.abs(dy)>.0022){
      const offset=camera.position.clone().sub(controls.target);
      const spherical=new THREE.Spherical().setFromVector3(offset);
      // Roughly 1.6x faster than V42; smoothed landmarks and deadzone improve precision.
-     const moveX=Math.abs(dx)>.0012?dx:0,moveY=Math.abs(dy)>.0012?dy:0;
+     const moveX=Math.abs(dx)>.0022?dx:0,moveY=Math.abs(dy)>.0022?dy:0;
      spherical.theta+=moveX*4.5;spherical.phi=THREE.MathUtils.clamp(spherical.phi-moveY*3.5,.12,Math.PI*.82);
      camera.position.setFromSpherical(spherical).add(controls.target);camera.lookAt(controls.target);
    }
@@ -571,8 +575,9 @@ function processHandLandmarks(landmarks,now){
 }
 async function runGestureDetection(){
  if(!gestureRunning||!handLandmarker)return;
- if(gestureVideo.readyState>=2&&!gestureFrameBusy&&gestureVideo.currentTime!==lastGestureVideoTime){
-   gestureFrameBusy=true;lastGestureVideoTime=gestureVideo.currentTime;
+ const detectionNow=performance.now();
+ if(gestureVideo.readyState>=2&&!gestureFrameBusy&&gestureVideo.currentTime!==lastGestureVideoTime&&detectionNow-lastGestureDetectionAt>=100){
+   gestureFrameBusy=true;lastGestureVideoTime=gestureVideo.currentTime;lastGestureDetectionAt=detectionNow;
    try{const result=handLandmarker.detectForVideo(gestureVideo,performance.now());
      if(result.landmarks&&result.landmarks.length){gestureLastSeen=performance.now();processHandLandmarks(result.landmarks[0],gestureLastSeen)}
      else if(performance.now()-gestureLastSeen>900){lastHandCenter=null;smoothedHandCenter=null;lastPinchDistance=null;peaceFrames=0;peaceLatched=false;if(gestureModeEnabled)gestureSetStatus('請將手掌放入鏡頭畫面');}
