@@ -489,6 +489,15 @@ input[type=file]{display:none}.small{font-size:10px!important;color:#92a7c5!impo
  #modal.photo-view #photoModalX{top:8px;right:12px}
 }
 
+
+/* V63 requested change: clean foreground photo flight, preserving the uploaded image ratio. */
+#photoFlightDisplay{position:fixed;z-index:7;inset:0;display:none;place-items:center;align-content:center;gap:14px;padding:7vh 5vw;pointer-events:none;opacity:0;transform:translateY(22px) scale(.94);transition:opacity .42s ease,transform .56s cubic-bezier(.2,.72,.2,1)}
+#photoFlightDisplay.active{display:grid;opacity:1;transform:translateY(0) scale(1)}
+#photoFlightDisplay.leaving{opacity:0;transform:translateY(18px) scale(.96)}
+#photoFlightDisplay img{display:block;width:auto;height:auto;max-width:90vw;max-height:72vh;object-fit:contain;border:0;border-radius:0;box-shadow:none}
+#photoFlightDisplay .photo-flight-note{max-width:min(88vw,760px);color:#fff4d9;font-size:clamp(14px,2vw,19px);line-height:1.65;text-align:center;white-space:pre-wrap;text-shadow:0 2px 12px rgba(0,0,0,.9);}
+@media(max-width:600px){#photoFlightDisplay{gap:10px;padding:6vh 4vw}#photoFlightDisplay img{max-width:92vw;max-height:68vh}#photoFlightDisplay .photo-flight-note{font-size:14px}}
+
 </style>
 </head>
 <body>
@@ -515,7 +524,8 @@ input[type=file]{display:none}.small{font-size:10px!important;color:#92a7c5!impo
 <div id="hint">拖曳旋轉聖誕樹 · 滾輪縮放 · 點擊照片或禮物查看驚喜</div>
 <audio id="bgMusic" loop preload="none"></audio>
 <nav id="toolbar"><button class="tool" id="musicBtn">♫ 音樂：關</button><label class="music-volume-label" title="調整音量">♪ <input id="musicVolume" type="range" min="0" max="1" step="0.01" value="0.35" aria-label="音樂音量"></label><button class="tool" id="snowBtn">❄ 飄雪：開</button><button class="tool" id="gestureBtn" type="button" aria-pressed="false">✋ 手勢操控：關</button><button class="tool" id="resetBtn">↻ 重置視角</button></nav><section id="gesturePanel" aria-live="polite"><video id="gestureVideo" autoplay playsinline muted></video><span id="gestureStatus">手勢操控尚未啟動</span><button id="gestureClose" type="button" aria-label="關閉手勢操控">×</button></section>
-<div id="gestureRulesModal" class="gesture-rules-backdrop" role="dialog" aria-modal="true" aria-labelledby="gestureRulesTitle" hidden><div class="gesture-rules-card"><button id="gestureRulesX" class="gesture-rules-x" type="button" aria-label="關閉說明">×</button><div class="gesture-rules-kicker">CHRISTMAS MAGIC · HAND CONTROL</div><h2 id="gestureRulesTitle">手勢操控小指南</h2><p class="gesture-rules-intro">先點擊下方按鈕啟動攝影機，之後就能用手勢與聖誕樹互動。</p><ul><li><b>✌️ 比耶</b><span>切換手勢控制的開啟／暫停。攝影機會保持待命，方便再次比耶啟動。</span></li><li><b>🖐 張開手掌</b><span>讓聖誕樹粒子散開。</span></li><li><b>✊ 握拳</b><span>讓粒子聚集成聖誕樹。</span></li><li><b>↔ 移動手掌</b><span>控制鏡頭上下、左右旋轉。</span></li><li><b>🤏 捏合</b><span>控制鏡頭遠近。</span></li></ul><p class="gesture-rules-note">小提醒：食指與中指伸直張開呈 V 字，無名指與小指收起，停留約半秒即可切換。</p><button id="gestureRulesStart" class="gesture-rules-start" type="button">我知道了，啟動攝影機</button></div></div>
+<div id="photoFlightDisplay" aria-live="polite" aria-hidden="true"><img id="photoFlightImage" alt="正在瀏覽的紀念照片"><div id="photoFlightNote" class="photo-flight-note"></div></div>
+<div id="gestureRulesModal" class="gesture-rules-backdrop" role="dialog" aria-modal="true" aria-labelledby="gestureRulesTitle" hidden><div class="gesture-rules-card"><button id="gestureRulesX" class="gesture-rules-x" type="button" aria-label="關閉說明">×</button><div class="gesture-rules-kicker">CHRISTMAS MAGIC · HAND CONTROL</div><h2 id="gestureRulesTitle">手勢操控小指南</h2><p class="gesture-rules-intro">先點擊下方按鈕啟動攝影機，之後就能用手勢與聖誕樹互動。</p><ul><li><b>✌️ 比耶</b><span>切換手勢控制的開啟／暫停。攝影機會保持待命，方便再次比耶啟動。</span></li><li><b>🖐 張開手掌</b><span>讓聖誕樹粒子散開。</span></li><li><b>✊ 握拳</b><span>讓粒子聚集成聖誕樹。</span></li><li><b>↔ 移動手掌</b><span>控制鏡頭上下、左右旋轉。</span></li><li><b>🤏 捏合</b><span>粒子散開時捏合，讓照片飛到眼前；放開手指，照片就會飛回樹上。再次捏合可瀏覽下一張照片，依序循環。粒子聚集時，捏合維持原本的鏡頭遠近控制。</span></li></ul><p class="gesture-rules-note">小提醒：食指與中指伸直張開呈 V 字，無名指與小指收起，停留約半秒即可切換。</p><button id="gestureRulesStart" class="gesture-rules-start" type="button">我知道了，啟動攝影機</button></div></div>
 <div id="meteorShower" aria-hidden="true"></div><div id="modal"><div class="modal-card"><div id="modalContent"></div><button class="btn" id="closeModal">關閉</button></div></div><div id="toast"></div>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
@@ -617,10 +627,12 @@ const isMobileGestureDevice=window.matchMedia('(pointer: coarse)').matches||/iPh
 let handLandmarker=null,gestureStream=null,gestureRunning=false,gestureModeEnabled=false,gestureFrameBusy=false;
 let lastGestureVideoTime=-1,lastGestureDetectionAt=0,lastHandCenter=null,smoothedHandCenter=null,lastPinchDistance=null,lastGestureAt=0;
 let gestureLastSeen=0,gesturePoseCandidate='',gesturePoseFrames=0,gestureParticleMode='tree';
+// Scattered-photo pinch sequence: one photo flies toward the camera per pinch.
+let photoPinchActive=false,photoPinchFrames=0,photoReleaseFrames=0,photoSequenceIndex=-1,photoFlightRecord=null;
 let peaceFrames=0,peaceLatched=false,lastPeaceToggleAt=0;
 const gestureSetStatus=(message)=>{gestureStatus.textContent=message};
 function setGestureMode(enabled){
- gestureModeEnabled=enabled;lastHandCenter=null;smoothedHandCenter=null;lastPinchDistance=null;gesturePoseCandidate='';gesturePoseFrames=0;
+ gestureModeEnabled=enabled;lastHandCenter=null;smoothedHandCenter=null;lastPinchDistance=null;gesturePoseCandidate='';gesturePoseFrames=0;photoPinchActive=false;photoPinchFrames=0;photoReleaseFrames=0;if(!enabled)sendCurrentPhotoBack();
  controls.enabled=true;controls.autoRotate=true;controls.enableRotate=!enabled;controls.enableZoom=!enabled;controls.enablePan=!enabled;
  if(!enabled){
    // V48: standby always gathers the tree and restores the responsive home camera.
@@ -632,7 +644,7 @@ function setGestureMode(enabled){
  gestureSetStatus(enabled?'手勢控制已開啟：比耶可切換待命；張掌散開、握拳聚集':'手勢控制待命中：比耶即可重新開啟');
 }
 async function releaseGestureCamera(){
- gestureRunning=false;gestureModeEnabled=false;lastHandCenter=null;smoothedHandCenter=null;lastPinchDistance=null;gesturePoseCandidate='';gesturePoseFrames=0;peaceFrames=0;peaceLatched=false;
+ gestureRunning=false;gestureModeEnabled=false;lastHandCenter=null;smoothedHandCenter=null;lastPinchDistance=null;gesturePoseCandidate='';gesturePoseFrames=0;peaceFrames=0;peaceLatched=false;photoPinchActive=false;photoPinchFrames=0;photoReleaseFrames=0;sendCurrentPhotoBack();
  if(gestureStream){gestureStream.getTracks().forEach(track=>track.stop());gestureStream=null}
  gestureVideo.pause();gestureVideo.srcObject=null;
  controls.enabled=true;controls.autoRotate=true;controls.enableRotate=true;controls.enableZoom=true;controls.enablePan=true;applyResponsiveCamera();controls.update();
@@ -648,6 +660,8 @@ function processHandLandmarks(landmarks,now){
  const center=smoothedHandCenter?{x:smoothedHandCenter.x+(rawCenter.x-smoothedHandCenter.x)*smoothingFactor,y:smoothedHandCenter.y+(rawCenter.y-smoothedHandCenter.y)*smoothingFactor}:rawCenter;
  smoothedHandCenter=center;
  const pinch=handDistance(landmarks[4],landmarks[8]);
+ const pinchRatio=pinch/Math.max(handDistance(landmarks[5],landmarks[17]),.001);
+ const isPhotoPinchCandidate=gestureParticleMode==='scatter'&&pinchRatio<.42;
  const fingers=[8,12,16,20].filter((tip,i)=>landmarks[tip].y<landmarks[[6,10,14,18][i]].y).length;
  const fingerPips=[6,10,14,18],fingerTips=[8,12,16,20];
  const extended=fingerTips.map((tip,i)=>landmarks[tip].y<landmarks[fingerPips[i]].y-.015);
@@ -659,21 +673,22 @@ function processHandLandmarks(landmarks,now){
    }
  }else{peaceFrames=0;peaceLatched=false}
  if(!gestureModeEnabled){lastHandCenter=null;lastPinchDistance=null;return}
- const isOpen=fingers>=3;
+ const isOpen=fingers>=3&&!isPhotoPinchCandidate;
  const thumbExtended=handDistance(landmarks[4],landmarks[5])>handDistance(landmarks[3],landmarks[5])*1.28&&landmarks[4].y<landmarks[3].y;
- const isFist=fingers<=1&&!thumbExtended;
+ const isFist=fingers<=1&&!thumbExtended&&!isPhotoPinchCandidate;
  const pose=isOpen?'open':(isFist?'fist':'neutral');
  if(pose===gesturePoseCandidate)gesturePoseFrames++;else{gesturePoseCandidate=pose;gesturePoseFrames=1}
  if(gesturePoseFrames>=2&&pose==='open'&&gestureParticleMode!=='scatter'){
    setGestureParticleMode('scatter');gestureSetStatus('張開手掌：粒子散開');
  }
  if(pose==='fist'&&gesturePoseFrames>=2){
+   photoPinchActive=false;photoPinchFrames=0;photoReleaseFrames=0;sendCurrentPhotoBack();
    if(gestureParticleMode!=='tree')setGestureParticleMode('tree');
    gestureSetStatus('握拳：粒子聚集成樹');
  }
  if(isOpen)gestureSetStatus('張開手掌：粒子散開；移動手掌可旋轉視角');
  else if(isFist)gestureSetStatus('握拳：粒子聚集成樹；移動手掌可旋轉視角');
- else gestureSetStatus('移動手掌旋轉視角；捏合控制遠近；比耶切換待命');
+ else gestureSetStatus(gestureParticleMode==='scatter'?'捏合：照片飛到眼前；放開：照片飛回去':'移動手掌旋轉視角；捏合控制遠近；比耶切換待命');
  if(lastHandCenter&&now-lastGestureAt>20){
    const dx=center.x-lastHandCenter.x,dy=center.y-lastHandCenter.y;
    if(Math.abs(dx)>.0022||Math.abs(dy)>.0022){
@@ -685,12 +700,22 @@ function processHandLandmarks(landmarks,now){
      camera.position.setFromSpherical(spherical).add(controls.target);camera.lookAt(controls.target);
    }
  }
- if(lastPinchDistance!==null){
-   const change=pinch-lastPinchDistance;
-   if(Math.abs(change)>.007){
-     const offset=camera.position.clone().sub(controls.target);const spherical=new THREE.Spherical().setFromVector3(offset);
-     spherical.radius=THREE.MathUtils.clamp(spherical.radius*(change>0?1.022:.978),8,24);
-     camera.position.setFromSpherical(spherical).add(controls.target);camera.lookAt(controls.target);
+ if(gestureParticleMode==='scatter'){
+   // Wider pinch hysteresis plus two-frame confirmation makes the photo gesture easier to trigger reliably.
+   if(pinchRatio<.42){photoPinchFrames++;photoReleaseFrames=0;}
+   else if(pinchRatio>.60){photoReleaseFrames++;photoPinchFrames=0;}
+   else{photoPinchFrames=0;photoReleaseFrames=0;}
+   if(!photoPinchActive&&photoPinchFrames>=2){photoPinchActive=true;photoPinchFrames=0;callNextPhotoForward();}
+   if(photoPinchActive&&photoReleaseFrames>=2){photoPinchActive=false;photoReleaseFrames=0;sendCurrentPhotoBack();}
+ }else{
+   photoPinchFrames=0;photoReleaseFrames=0;
+   if(lastPinchDistance!==null){
+     const change=pinch-lastPinchDistance;
+     if(Math.abs(change)>.007){
+       const offset=camera.position.clone().sub(controls.target);const spherical=new THREE.Spherical().setFromVector3(offset);
+       spherical.radius=THREE.MathUtils.clamp(spherical.radius*(change>0?1.022:.978),8,24);
+       camera.position.setFromSpherical(spherical).add(controls.target);camera.lookAt(controls.target);
+     }
    }
  }
  lastHandCenter=center;lastPinchDistance=pinch;lastGestureAt=now;
@@ -703,7 +728,7 @@ async function runGestureDetection(){
    gestureFrameBusy=true;lastGestureVideoTime=gestureVideo.currentTime;lastGestureDetectionAt=detectionNow;
    try{const result=handLandmarker.detectForVideo(gestureVideo,performance.now());
      if(result.landmarks&&result.landmarks.length){gestureLastSeen=performance.now();processHandLandmarks(result.landmarks[0],gestureLastSeen)}
-     else if(performance.now()-gestureLastSeen>900){lastHandCenter=null;smoothedHandCenter=null;lastPinchDistance=null;peaceFrames=0;peaceLatched=false;if(gestureModeEnabled)gestureSetStatus('請將手掌放入鏡頭畫面');}
+     else if(performance.now()-gestureLastSeen>900){lastHandCenter=null;smoothedHandCenter=null;lastPinchDistance=null;peaceFrames=0;peaceLatched=false;photoPinchActive=false;photoPinchFrames=0;photoReleaseFrames=0;sendCurrentPhotoBack();if(gestureModeEnabled)gestureSetStatus('請將手掌放入鏡頭畫面');}
    }catch(error){console.warn('Hand tracking frame failed',error)}finally{gestureFrameBusy=false}
  }
  if(gestureRunning)requestAnimationFrame(runGestureDetection);
@@ -852,6 +877,74 @@ const gestureScatterTargets=gestureParticleSets.map(obj=>{
  }
  return out;
 });
+// Display the original uploaded image without a frame, crop, or aspect-ratio distortion.
+const photoFlightDisplay=document.querySelector('#photoFlightDisplay');
+const photoFlightImage=document.querySelector('#photoFlightImage');
+const photoFlightNote=document.querySelector('#photoFlightNote');
+function showPhotoFlightDisplay(record){
+ if(!record)return;
+ photoFlightImage.src=record.data;
+ photoFlightNote.textContent=record.note||'';
+ photoFlightNote.hidden=!record.note;
+ photoFlightDisplay.classList.remove('leaving');
+ photoFlightDisplay.classList.add('active');
+ photoFlightDisplay.setAttribute('aria-hidden','false');
+}
+function hidePhotoFlightDisplay(){
+ photoFlightDisplay.classList.remove('active');
+ photoFlightDisplay.classList.add('leaving');
+ photoFlightDisplay.setAttribute('aria-hidden','true');
+}
+// Fly a selected keepsake toward the camera while pinched, then return it on release.
+function startPhotoFlight(record,flyForward){
+ if(!record||!record.mesh)return;
+ const mesh=record.mesh;
+ mesh.updateMatrixWorld(true);tree.updateMatrixWorld(true);camera.updateMatrixWorld(true);
+ const fromPosition=mesh.position.clone(),fromQuaternion=mesh.quaternion.clone(),fromScale=mesh.scale.x;
+ let targetPosition,targetQuaternion,targetScale;
+ if(flyForward){
+   showPhotoFlightDisplay(record);
+   mesh.visible=false;
+   const cameraDirection=new THREE.Vector3();camera.getWorldDirection(cameraDirection);
+   const worldTarget=camera.position.clone().add(cameraDirection.multiplyScalar(6.2));
+   targetPosition=tree.worldToLocal(worldTarget);
+   const treeWorldQuaternion=tree.getWorldQuaternion(new THREE.Quaternion());
+   targetQuaternion=treeWorldQuaternion.invert().multiply(camera.getWorldQuaternion(new THREE.Quaternion()));
+   targetScale=record.targetScale*2.8;
+   record.userDataPhotoHome={position:fromPosition.clone(),quaternion:fromQuaternion.clone(),scale:fromScale};
+ }else{
+   hidePhotoFlightDisplay();
+   const home=record.userDataPhotoHome;
+   if(!home)return;
+   targetPosition=home.position.clone();targetQuaternion=home.quaternion.clone();targetScale=home.scale;
+ }
+ mesh.userData.photoFlightTransition={fromPosition,toPosition:targetPosition,fromQuaternion,toQuaternion:targetQuaternion,fromScale,toScale:targetScale,started:performance.now(),duration:560,returning:!flyForward};
+}
+function callNextPhotoForward(){
+ if(gestureParticleMode!=='scatter')return;
+ const candidates=photoRecords.filter(record=>record.mesh&&(record.mesh.visible||record===photoFlightRecord)&&record.mesh.scale.x>.02);
+ if(!candidates.length)return;
+ // Return the previous keepsake before bringing the next one forward.
+ if(photoFlightRecord&&photoFlightRecord!==candidates[(photoSequenceIndex+1)%candidates.length])startPhotoFlight(photoFlightRecord,false);
+ photoSequenceIndex=(photoSequenceIndex+1)%candidates.length;
+ photoFlightRecord=candidates[photoSequenceIndex];
+ startPhotoFlight(photoFlightRecord,true);
+}
+function sendCurrentPhotoBack(){
+ if(photoFlightRecord){startPhotoFlight(photoFlightRecord,false);photoFlightRecord=null;}
+}
+function updatePhotoFlights(now){
+ for(const record of photoRecords){
+   const mesh=record.mesh,flight=mesh&&mesh.userData.photoFlightTransition;
+   if(!flight)continue;
+   const raw=Math.min(1,(now-flight.started)/flight.duration),ease=raw*raw*(3-2*raw);
+   mesh.position.lerpVectors(flight.fromPosition,flight.toPosition,ease);
+   mesh.quaternion.copy(flight.fromQuaternion).slerp(flight.toQuaternion,ease);
+   mesh.scale.setScalar(flight.fromScale+(flight.toScale-flight.fromScale)*ease);
+   if(raw>=1){mesh.position.copy(flight.toPosition);mesh.quaternion.copy(flight.toQuaternion);mesh.scale.setScalar(flight.toScale);if(flight.returning)mesh.visible=true;delete mesh.userData.photoFlightTransition;}
+ }
+}
+
 let gestureParticleTransition=null,gesturePhotoTransition=null;
 function setGestureParticleMode(mode){
  if(mode===gestureParticleMode)return;
@@ -1186,7 +1279,7 @@ function addPhoto(data,name,note='',id=null){return makePhotoTexture(data).then(
 })}
 const DB='ChristmasWonderlandLocal',STORE='photos';function dbOpen(){return new Promise((res,rej)=>{const req=indexedDB.open(DB,1);req.onupgradeneeded=()=>req.result.createObjectStore(STORE,{keyPath:'id',autoIncrement:true});req.onsuccess=()=>res(req.result);req.onerror=()=>rej(req.error)})}
 async function savePhoto(data,name,note=''){const db=await dbOpen();const id=await new Promise((res,rej)=>{const tx=db.transaction(STORE,'readwrite');const req=tx.objectStore(STORE).add({data,name,note});req.onsuccess=()=>res(req.result);req.onerror=()=>rej(req.error)});db.close();return id}
-async function deletePhoto(id){const db=await dbOpen();await new Promise((res,rej)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(id);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});db.close();const index=photoRecords.findIndex(p=>p.id===id);if(index>=0){const record=photoRecords[index];if(record.mesh){tree.remove(record.mesh);record.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose()}});const mi=photoMeshes.indexOf(record.mesh);if(mi>=0)photoMeshes.splice(mi,1)}photoRecords.splice(index,1)}renderPhotoList();toast('照片與樹上的吊飾已刪除')}
+async function deletePhoto(id){const db=await dbOpen();await new Promise((res,rej)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(id);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});db.close();const index=photoRecords.findIndex(p=>p.id===id);if(index>=0){const record=photoRecords[index];if(record.mesh){tree.remove(record.mesh);record.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose()}});const mi=photoMeshes.indexOf(record.mesh);if(mi>=0)photoMeshes.splice(mi,1)}if(photoFlightRecord===record)photoFlightRecord=null;photoRecords.splice(index,1)}renderPhotoList();toast('照片與樹上的吊飾已刪除')}
 async function loadPhotos(){try{const db=await dbOpen();const rows=await new Promise((res,rej)=>{const r=db.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});db.close();for(const p of rows)await addPhoto(p.data,p.name,p.note,p.id)}catch(e){toast('無法讀取本機照片儲存空間')}}
 function renderPhotoList(){const el=document.querySelector('#photoList');el.innerHTML='';photoRecords.forEach(p=>{const wrap=document.createElement('div');wrap.className='photo-item';const im=document.createElement('img');im.className='thumb';im.src=p.data;im.title=p.name;im.onclick=()=>showPhoto(p);const del=document.createElement('button');del.className='photo-delete';del.type='button';del.textContent='×';del.title='刪除這張照片';del.setAttribute('aria-label','刪除 '+p.name);del.onclick=async ev=>{ev.stopPropagation();if(confirm('確定要刪除「'+p.name+'」嗎？這也會移除樹上的照片吊飾。'))await deletePhoto(p.id)};wrap.append(im,del);el.append(wrap)})}
 function resetPhotoModalLayout(){
@@ -1380,7 +1473,7 @@ musicVolume.addEventListener('input',()=>{
 function toast(s){const el=document.querySelector('#toast');el.textContent=s;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),2800)}
 const rayTargets=[star,...gifts,...ornaments];
 renderer.domElement.addEventListener('pointerdown',e=>{if(e.button!==0)return;const rect=canvas.getBoundingClientRect();pointer.x=((e.clientX-rect.left)/rect.width)*2-1;pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects([...photoMeshes,...rayTargets],true);if(hits.length){let obj=hits[0].object;while(obj.parent&&!obj.userData.kind&&obj.parent!==tree)obj=obj.parent;if(obj.userData.kind==='photo')showPhoto(obj.userData);else if(obj===star||obj===starHitProxy||obj.parent===star||obj.parent===tree&&obj.geometry?.type==='OctahedronGeometry')showRandomStarMessage();else if(obj.userData.kind==='gift'||gifts.some(g=>g===obj||g.children.includes(obj))){const giftWishes=['願你的冬天有溫暖相伴，願每個明天都有值得期待的光。','願你所珍惜的人平安喜樂，所努力的事都慢慢開花。','願所有來不及說的溫柔，都在未來的日子裡被好好接住。','願你在忙碌生活裡，也記得留一點時間給自己和快樂。','願這份小小心意，替你收藏一個閃閃發亮的聖誕節。','願新的一年有勇氣、有自由，也有一直陪在身邊的人。'];const giftGroup=gifts.find(g=>g===obj||g.children.includes(obj)||g===obj.parent);if(giftGroup?.userData.lid){const lid=giftGroup.userData.lid;if(giftGroup.userData.closeTimer)clearTimeout(giftGroup.userData.closeTimer);lid.rotation.z=-.95;lid.position.y=lid.userData.closedY+.22;giftGroup.userData.closeTimer=setTimeout(()=>{const closeStart=performance.now(),fromRot=lid.rotation.z,fromY=lid.position.y;const closeStep=now=>{const q=Math.min(1,(now-closeStart)/520),e=q*q*(3-2*q);lid.rotation.z=fromRot*(1-e);lid.position.y=fromY*(1-e)+lid.userData.closedY*e;if(q<1)requestAnimationFrame(closeStep);else giftGroup.userData.closeTimer=null};requestAnimationFrame(closeStep)},1450)}showMessage('A CHRISTMAS WISH',giftWishes[Math.floor(Math.random()*giftWishes.length)]);makeBurst()} }});
-function animate(now){requestAnimationFrame(animate);const t=now*.001;updateGestureParticleMode(now);
+function animate(now){requestAnimationFrame(animate);const t=now*.001;updateGestureParticleMode(now);updatePhotoFlights(now);
 for(const layer of auroraLayers){const a=layer.points.geometry.attributes.position;for(let i=0;i<layer.n;i++){const k=i*3,x=layer.base[k],y=layer.base[k+1];const wave=Math.sin(t*.34+y*.34+x*.16+layer.layer*.8)+.42*Math.sin(t*.22+y*.62-x*.11);a.array[k]=x+wave*(.24+layer.layer*.07);a.array[k+1]=y+Math.sin(t*.42+x*.23+layer.layer)*.18+Math.sin(t*.28+y*.7+x*.09)*.12;}a.needsUpdate=true;}
 if(skyGatherStarted){const raw=Math.min(1,(now-skyGatherStarted)/skyGatherDuration);const e=raw*raw*(3-2*raw);const a=skyGatherGeometry.attributes.position;for(let i=0;i<skyGatherCount;i++){const k=i*3;const swirl=(1-e)*(.22+.08*Math.sin(t*1.8+i*.013));const angle=t*.9+i*.017;const sx=skyGatherStarts[k],sy=skyGatherStarts[k+1],sz=skyGatherStarts[k+2];const tx=skyGatherTargets[k],ty=skyGatherTargets[k+1],tz=skyGatherTargets[k+2];a.array[k]=sx*(1-e)+tx*e+Math.cos(angle)*swirl;a.array[k+1]=sy*(1-e)+ty*e+Math.sin(angle*1.3)*swirl;a.array[k+2]=sz*(1-e)+tz*e+Math.sin(angle)*swirl;}a.needsUpdate=true;skyGatherMaterial.opacity=raw<.72?1:Math.max(0,1-(raw-.72)/.28);if(raw>=1){skyGatherStarted=0;skyGatherPoints.visible=false;skyGatherMaterial.opacity=0}}
 if(formationStarted){
