@@ -490,13 +490,14 @@ input[type=file]{display:none}.small{font-size:10px!important;color:#92a7c5!impo
 }
 
 
-/* V63 requested change: clean foreground photo flight, preserving the uploaded image ratio. */
-#photoFlightDisplay{position:fixed;z-index:7;inset:0;display:none;place-items:center;align-content:center;gap:14px;padding:7vh 5vw;pointer-events:none;opacity:0;transform:translateY(22px) scale(.94);transition:opacity .42s ease,transform .56s cubic-bezier(.2,.72,.2,1)}
-#photoFlightDisplay.active{display:grid;opacity:1;transform:translateY(0) scale(1)}
-#photoFlightDisplay.leaving{opacity:0;transform:translateY(18px) scale(.96)}
+/* V63 refinement: animate the photo itself from its tree position to the viewer and back. */
+#photoFlightDisplay{position:fixed;z-index:7;inset:0;display:none;place-items:center;align-content:center;gap:0;padding:7vh 5vw;pointer-events:none;opacity:0;}
+#photoFlightDisplay.active{display:grid;opacity:1}
+#photoFlightDisplay.leaving{opacity:0;transition:opacity .18s ease .48s}
+#photoFlightContent{display:grid;justify-items:center;align-content:center;gap:14px;transform:translate(var(--flight-x,0px),var(--flight-y,0px)) scale(var(--flight-scale,.12));transform-origin:center center;transition:transform .64s cubic-bezier(.16,.78,.22,1);will-change:transform;}
 #photoFlightDisplay img{display:block;width:auto;height:auto;max-width:90vw;max-height:72vh;object-fit:contain;border:0;border-radius:0;box-shadow:none}
 #photoFlightDisplay .photo-flight-note{max-width:min(88vw,760px);color:#fff4d9;font-size:clamp(14px,2vw,19px);line-height:1.65;text-align:center;white-space:pre-wrap;text-shadow:0 2px 12px rgba(0,0,0,.9);}
-@media(max-width:600px){#photoFlightDisplay{gap:10px;padding:6vh 4vw}#photoFlightDisplay img{max-width:92vw;max-height:68vh}#photoFlightDisplay .photo-flight-note{font-size:14px}}
+@media(max-width:600px){#photoFlightContent{gap:10px}#photoFlightDisplay{padding:6vh 4vw}#photoFlightDisplay img{max-width:92vw;max-height:68vh}#photoFlightDisplay .photo-flight-note{font-size:14px}}
 
 </style>
 </head>
@@ -524,7 +525,7 @@ input[type=file]{display:none}.small{font-size:10px!important;color:#92a7c5!impo
 <div id="hint">拖曳旋轉聖誕樹 · 滾輪縮放 · 點擊照片或禮物查看驚喜</div>
 <audio id="bgMusic" loop preload="none"></audio>
 <nav id="toolbar"><button class="tool" id="musicBtn">♫ 音樂：關</button><label class="music-volume-label" title="調整音量">♪ <input id="musicVolume" type="range" min="0" max="1" step="0.01" value="0.35" aria-label="音樂音量"></label><button class="tool" id="snowBtn">❄ 飄雪：開</button><button class="tool" id="gestureBtn" type="button" aria-pressed="false">✋ 手勢操控：關</button><button class="tool" id="resetBtn">↻ 重置視角</button></nav><section id="gesturePanel" aria-live="polite"><video id="gestureVideo" autoplay playsinline muted></video><span id="gestureStatus">手勢操控尚未啟動</span><button id="gestureClose" type="button" aria-label="關閉手勢操控">×</button></section>
-<div id="photoFlightDisplay" aria-live="polite" aria-hidden="true"><img id="photoFlightImage" alt="正在瀏覽的紀念照片"><div id="photoFlightNote" class="photo-flight-note"></div></div>
+<div id="photoFlightDisplay" aria-live="polite" aria-hidden="true"><div id="photoFlightContent"><img id="photoFlightImage" alt="正在瀏覽的紀念照片"><div id="photoFlightNote" class="photo-flight-note"></div></div></div>
 <div id="gestureRulesModal" class="gesture-rules-backdrop" role="dialog" aria-modal="true" aria-labelledby="gestureRulesTitle" hidden><div class="gesture-rules-card"><button id="gestureRulesX" class="gesture-rules-x" type="button" aria-label="關閉說明">×</button><div class="gesture-rules-kicker">CHRISTMAS MAGIC · HAND CONTROL</div><h2 id="gestureRulesTitle">手勢操控小指南</h2><p class="gesture-rules-intro">先點擊下方按鈕啟動攝影機，之後就能用手勢與聖誕樹互動。</p><ul><li><b>✌️ 比耶</b><span>切換手勢控制的開啟／暫停。攝影機會保持待命，方便再次比耶啟動。</span></li><li><b>🖐 張開手掌</b><span>讓聖誕樹粒子散開。</span></li><li><b>✊ 握拳</b><span>讓粒子聚集成聖誕樹。</span></li><li><b>↔ 移動手掌</b><span>控制鏡頭上下、左右旋轉。</span></li><li><b>🤏 捏合</b><span>粒子散開時捏合，讓照片飛到眼前；放開手指，照片就會飛回樹上。再次捏合可瀏覽下一張照片，依序循環。粒子聚集時，捏合維持原本的鏡頭遠近控制。</span></li></ul><p class="gesture-rules-note">小提醒：食指與中指伸直張開呈 V 字，無名指與小指收起，停留約半秒即可切換。</p><button id="gestureRulesStart" class="gesture-rules-start" type="button">我知道了，啟動攝影機</button></div></div>
 <div id="meteorShower" aria-hidden="true"></div><div id="modal"><div class="modal-card"><div id="modalContent"></div><button class="btn" id="closeModal">關閉</button></div></div><div id="toast"></div>
 <script type="importmap">
@@ -877,25 +878,51 @@ const gestureScatterTargets=gestureParticleSets.map(obj=>{
  }
  return out;
 });
-// Display the original uploaded image without a frame, crop, or aspect-ratio distortion.
+// Animate the original photo itself between its ornament position and the foreground.
 const photoFlightDisplay=document.querySelector('#photoFlightDisplay');
+const photoFlightContent=document.querySelector('#photoFlightContent');
 const photoFlightImage=document.querySelector('#photoFlightImage');
 const photoFlightNote=document.querySelector('#photoFlightNote');
-function showPhotoFlightDisplay(record){
+function getPhotoFlightScreenPoint(mesh){
+ const world=mesh.getWorldPosition(new THREE.Vector3());
+ const projected=world.project(camera);
+ return {x:(projected.x*.5+.5)*innerWidth,y:(-projected.y*.5+.5)*innerHeight};
+}
+function setPhotoFlightTransform(point,scale){
+ photoFlightContent.style.setProperty('--flight-x',`${point.x-innerWidth/2}px`);
+ photoFlightContent.style.setProperty('--flight-y',`${point.y-innerHeight/2}px`);
+ photoFlightContent.style.setProperty('--flight-scale',String(scale));
+}
+function showPhotoFlightDisplay(record,originPoint){
  if(!record)return;
  photoFlightImage.src=record.data;
  photoFlightNote.textContent=record.note||'';
  photoFlightNote.hidden=!record.note;
- photoFlightDisplay.classList.remove('leaving');
+ photoFlightDisplay.classList.remove('leaving','active');
+ photoFlightDisplay.style.transition='none';
+ setPhotoFlightTransform(originPoint,.12);
  photoFlightDisplay.classList.add('active');
  photoFlightDisplay.setAttribute('aria-hidden','false');
+ // Commit the small, tree-positioned state before moving the photo to the foreground.
+ void photoFlightContent.offsetWidth;
+ requestAnimationFrame(()=>{
+  photoFlightDisplay.style.transition='';
+  setPhotoFlightTransform({x:innerWidth/2,y:innerHeight/2},1);
+ });
 }
-function hidePhotoFlightDisplay(){
- photoFlightDisplay.classList.remove('active');
- photoFlightDisplay.classList.add('leaving');
- photoFlightDisplay.setAttribute('aria-hidden','true');
+function hidePhotoFlightDisplay(originPoint){
+ if(originPoint){
+  setPhotoFlightTransform(originPoint,.12);
+  photoFlightDisplay.classList.add('leaving');
+  photoFlightDisplay.setAttribute('aria-hidden','true');
+  setTimeout(()=>{if(photoFlightDisplay.classList.contains('leaving'))photoFlightDisplay.classList.remove('active','leaving');},700);
+ }else{
+  photoFlightDisplay.classList.remove('active');
+  photoFlightDisplay.classList.add('leaving');
+  photoFlightDisplay.setAttribute('aria-hidden','true');
+ }
 }
-// Fly a selected keepsake toward the camera while pinched, then return it on release.
+// Fly the selected keepsake toward the camera while pinched, then return it on release.
 function startPhotoFlight(record,flyForward){
  if(!record||!record.mesh)return;
  const mesh=record.mesh;
@@ -903,22 +930,25 @@ function startPhotoFlight(record,flyForward){
  const fromPosition=mesh.position.clone(),fromQuaternion=mesh.quaternion.clone(),fromScale=mesh.scale.x;
  let targetPosition,targetQuaternion,targetScale;
  if(flyForward){
-   showPhotoFlightDisplay(record);
-   mesh.visible=false;
+   const originPoint=getPhotoFlightScreenPoint(mesh);
    const cameraDirection=new THREE.Vector3();camera.getWorldDirection(cameraDirection);
    const worldTarget=camera.position.clone().add(cameraDirection.multiplyScalar(6.2));
+   showPhotoFlightDisplay(record,originPoint);
+   mesh.visible=false;
    targetPosition=tree.worldToLocal(worldTarget);
    const treeWorldQuaternion=tree.getWorldQuaternion(new THREE.Quaternion());
    targetQuaternion=treeWorldQuaternion.invert().multiply(camera.getWorldQuaternion(new THREE.Quaternion()));
    targetScale=record.targetScale*2.8;
    record.userDataPhotoHome={position:fromPosition.clone(),quaternion:fromQuaternion.clone(),scale:fromScale};
+   record.photoFlightOriginPoint=originPoint;
  }else{
-   hidePhotoFlightDisplay();
    const home=record.userDataPhotoHome;
    if(!home)return;
+   const returnPoint=getPhotoFlightScreenPoint(mesh);
+   hidePhotoFlightDisplay(record.photoFlightOriginPoint||returnPoint);
    targetPosition=home.position.clone();targetQuaternion=home.quaternion.clone();targetScale=home.scale;
  }
- mesh.userData.photoFlightTransition={fromPosition,toPosition:targetPosition,fromQuaternion,toQuaternion:targetQuaternion,fromScale,toScale:targetScale,started:performance.now(),duration:560,returning:!flyForward};
+ mesh.userData.photoFlightTransition={fromPosition,toPosition:targetPosition,fromQuaternion,toQuaternion:targetQuaternion,fromScale,toScale:targetScale,started:performance.now(),duration:640,returning:!flyForward};
 }
 function callNextPhotoForward(){
  if(gestureParticleMode!=='scatter')return;
