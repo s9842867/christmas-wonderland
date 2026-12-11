@@ -1898,12 +1898,14 @@ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updat
   const old=btn.textContent;btn.disabled=true;btn.textContent='正在封存照片…';
   try{
    const photos=await readPhotos();
-   const blessing=(localStorage.getItem('cw-blessing')||'').trim();
+   const blessing=(document.querySelector('#blessing')?.textContent||'').trim();
    const letter=(localStorage.getItem('cw-letter')||'').trim();
    const wishes=JSON.parse(localStorage.getItem('cw-wishes')||'[]');
    // Serialize a clean opening state, not the live page after the creator has opened the gift.
    // The 3D tree is rebuilt by the module on every load, so its matching intro gift must be visible.
    const releaseDocument=document.documentElement.cloneNode(true);
+   // Do not resurrect stale localStorage content or show the template placeholder in an empty release.
+   if(!blessing){const releaseBlessing=releaseDocument.querySelector('#blessing');if(releaseBlessing)releaseBlessing.textContent='';}
    const releaseIntro=releaseDocument.querySelector('#intro');
    if(releaseIntro)releaseIntro.classList.remove('hidden','magic-scene');
    const releaseGift=releaseDocument.querySelector('#giftWrap');
