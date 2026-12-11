@@ -1922,7 +1922,7 @@ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updat
    release=release.replaceAll("'cw-blessing'","'cw-release-blessing'").replaceAll('"cw-blessing"','"cw-release-blessing"');
     release=release.replaceAll("'cw-letter'","'cw-release-letter'").replaceAll('"cw-letter"','"cw-release-letter"');
    // Inject fixed blessing value before the app's normal initialization runs.
-   const blessingInit=`<script>try{if(!localStorage.getItem('cw-release-blessing'))localStorage.setItem('cw-release-blessing',${safeJson(blessing)});if(!localStorage.getItem('cw-release-wishes'))localStorage.setItem('cw-release-wishes','[]');localStorage.setItem('cw-release-letter',${safeJson(letter)})}catch(e){}<\/script>`;
+   const blessingInit=`<script>try{if(${safeJson(blessing)})localStorage.setItem('cw-release-blessing',${safeJson(blessing)});else localStorage.removeItem('cw-release-blessing');if(!localStorage.getItem('cw-release-wishes'))localStorage.setItem('cw-release-wishes','[]');localStorage.setItem('cw-release-letter',${safeJson(letter)})}catch(e){}<\/script>`;
    release=release.replace(/<head[^>]*>/i,m=>m+blessingInit);
    // Read-only visitor presentation: keep viewing, music, snow, gestures, gifts and wishes.
    const readOnlyCss=`<style id="cw-release-readonly">#left .btn.primary,#photoInput,.photo-delete,#blessingText,#saveBlessing,#wishStarBtn,#cardBtn,#clearPersonalDataBtn{display:none!important}#left .panel-body>p.small{display:none!important}#cwReleaseExportBtn{display:none!important}</style>`;
