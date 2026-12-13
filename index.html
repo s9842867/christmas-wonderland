@@ -1939,5 +1939,83 @@ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updat
  });
 })();
 </script>
+
+<!-- 繁體中文自動轉換為簡體中文 -->
+<script src="https://cdn.jsdelivr.net/npm/opencc-js@1.4.2/dist/umd/full.js"></script>
+
+<script>
+(function () {
+    const toSimplified = OpenCC.Converter({
+        from: 'tw',
+        to: 'cn'
+    });
+
+    function convertNode(node) {
+        // 跳過程式碼、輸入框及樣式
+        if (
+            node.nodeType === 1 &&
+            ['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'CODE', 'PRE'].includes(node.tagName)
+        ) return;
+
+        // 轉換一般文字
+        if (node.nodeType === 3) {
+            const result = toSimplified(node.nodeValue);
+            if (result !== node.nodeValue) {
+                node.nodeValue = result;
+            }
+            return;
+        }
+
+        if (node.nodeType !== 1) return;
+
+        // 轉換提示文字及無障礙標籤
+        ['placeholder', 'title', 'aria-label', 'alt'].forEach(attr => {
+            if (node.hasAttribute(attr)) {
+                const oldValue = node.getAttribute(attr);
+                const newValue = toSimplified(oldValue);
+                if (oldValue !== newValue) {
+                    node.setAttribute(attr, newValue);
+                }
+            }
+        });
+
+        Array.from(node.childNodes).forEach(convertNode);
+    }
+
+    // 網頁載入時先轉換現有內容
+    document.documentElement.lang = 'zh-CN';
+    convertNode(document.body);
+
+    // 監聽後續新增的文字，例如彈窗、祝福及手勢提示
+    const observer = new MutationObserver(records => {
+        records.forEach(record => {
+            if (record.type === 'childList') {
+                record.addedNodes.forEach(convertNode);
+            } else if (record.type === 'characterData') {
+                convertNode(record.target);
+            } else if (record.type === 'attributes') {
+                const el = record.target;
+                const attr = record.attributeName;
+                const value = el.getAttribute(attr);
+                if (value) {
+                    const converted = toSimplified(value);
+                    if (converted !== value) {
+                        el.setAttribute(attr, converted);
+                    }
+                }
+            }
+        });
+    });
+
+    observer.observe(document.body, {
+        childList: true,
+        subtree: true,
+        characterData: true,
+        attributes: true,
+        attributeFilter: ['placeholder', 'title', 'aria-label', 'alt']
+    });
+})();
+</script>
+
 </body>
 </html>
